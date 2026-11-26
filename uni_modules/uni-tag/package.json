@@ -1,0 +1,7 @@
+{
+  "id": "uni-tag",
+  "displayName": "uni-tag 标签",
+  "version": "1.5.12",
+  "description": "uni-ui 标签组件（随项目内置，便于 HBuilderX 直接编译）",
+  "keywords": ["uni-ui", "tag"]
+}

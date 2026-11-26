@@ -1,0 +1,31 @@
+/* uni-app 全局 SCSS 变量：页面与组件可直接使用，无需 @import */
+
+/* 主色：暖橙，呼应日记纸张与夕阳 */
+$dm-primary: #e8734a;
+$dm-primary-dark: #c9562f;
+$dm-primary-soft: #fdece4;
+
+/* 中性色 */
+$dm-ink: #2f3542;
+$dm-subtle: #5b6472;
+$dm-muted: #949cad;
+$dm-line: #eee9e2;
+
+/* 背景与卡片 */
+$dm-bg: #fdfaf6;
+$dm-card: #ffffff;
+
+/* 语义色 */
+$dm-success: #3f9c6b;
+$dm-warning: #d99532;
+$dm-danger: #d7564f;
+
+/* 间距与圆角 */
+$dm-space-xs: 8rpx;
+$dm-space-sm: 12rpx;
+$dm-space-md: 20rpx;
+$dm-space-lg: 28rpx;
+$dm-space-xl: 40rpx;
+$dm-radius-sm: 12rpx;
+$dm-radius-md: 20rpx;
+$dm-radius-lg: 28rpx;

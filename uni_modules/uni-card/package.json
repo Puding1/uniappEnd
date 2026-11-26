@@ -1,0 +1,7 @@
+{
+  "id": "uni-card",
+  "displayName": "uni-card 卡片",
+  "version": "1.5.12",
+  "description": "uni-ui 卡片组件（随项目内置，便于 HBuilderX 直接编译）",
+  "keywords": ["uni-ui", "card"]
+}

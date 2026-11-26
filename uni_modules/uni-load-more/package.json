@@ -1,0 +1,7 @@
+{
+  "id": "uni-load-more",
+  "displayName": "uni-load-more 加载更多",
+  "version": "1.5.12",
+  "description": "uni-ui 加载更多组件（随项目内置，便于 HBuilderX 直接编译）",
+  "keywords": ["uni-ui", "load-more"]
+}
