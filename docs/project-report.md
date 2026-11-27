@@ -87,7 +87,7 @@
 | 反馈 | `uni.showLoading` / `uni.hideLoading` / `uni.showToast` / `uni.showModal` |
 | 组件库 | uni-ui：`uni-search-bar`、`uni-icons`、`uni-load-more`、`uni-card`、`uni-tag` |
 | 样式 | SCSS（BEM 命名）、`rpx`、flex、`uni.scss` 全局变量 |
-| 测试 | Node.js 内置 `node --test`（48 个用例） |
+| 测试 | Node.js 内置 `node --test`（53 个用例） |
 
 ### 3.1 架构分层
 
@@ -133,7 +133,7 @@ constants/       常量：心情枚举、分页参数、数据源开关
 
 **（4）纯函数 + 单元测试**
 
-`utils/` 下的映射、校验、格式化、查询与本地存储算法全部为纯函数，由 48 个 `node --test`
+`utils/` 下的映射、校验、格式化、查询与本地存储算法全部为纯函数，由 53 个 `node --test`
 用例覆盖，包括边界与异常输入（非法天气码、正则元字符、超长标题、空数据等）。
 
 ## 4. Git 协同方案
@@ -175,7 +175,7 @@ docs: add initial plan based on readme analysis
 
 每个逻辑单元提交前执行：
 
-1. `npm test`（48 个用例必须全绿）
+1. `npm test`（53 个用例必须全绿）
 2. `npm run build:h5`（H5 构建通过）
 3. `npm run build:mp-weixin`（小程序构建通过）
 4. 文档同步（计划、目录、决策日志）
@@ -259,7 +259,7 @@ vite v5.2.8 dev server running at http://localhost:5173/
 
 | 验证项 | 命令 / 方式 | 结果 |
 | --- | --- | --- |
-| 单元测试 | `npm test` | 48 / 48 通过 |
+| 单元测试 | `npm test` | 53 / 53 通过 |
 | H5 构建 | `npm run build:h5` | DONE Build complete |
 | 小程序构建 | `npm run build:mp-weixin` | DONE Build complete |
 | HBuilderX 编译运行 | HBuilderX CLI `launch web` | 编译成功，5173 端口运行 |
@@ -303,6 +303,9 @@ vite v5.2.8 dev server running at http://localhost:5173/
 | 5 | 写日记页收藏开关被点击两次 | 外层 `@click` 与 `switch @change` 同时触发 | 移除外层点击处理，仅由 `switch` 控制 |
 | 6 | 编辑页可能用当前天气覆盖历史快照 | 快照来源混用 | 编辑态改用独立的 `savedWeather` 只读展示 |
 | 7 | `favicon.ico` 404 控制台报错 | 未提供站点图标 | 生成 `static/favicon.png` 并在 `index.html` 声明 |
+| 8 | 天气失败时直接暴露 `request:fail timeout` 英文技术信息，且城市仍显示「定位中…」 | `uni.request` 的 `errMsg` 未归一化；卡片城市文案只区分有/无数据 | 新增 `toReadableNetworkError()` 归一为中文提示；卡片新增 `cityText` 区分「定位中 / 天气不可用」 |
+
+> 第 8 项由真实弱网（Open-Meteo 短时不可达）触发后修复，并补 `tests/weatherError.test.mjs`（5 个用例）锁定行为。
 
 ## 8. 截图清单
 
@@ -320,6 +323,7 @@ vite v5.2.8 dev server running at http://localhost:5173/
 | `08-create.png` | 写日记：实时天气卡片 + 表单 + 心情选择 |
 | `09-home-city-switch.png` | 切换城市后天气更新（广州） |
 | `10-city-search.png` | 城市搜索弹层（Open-Meteo Geocoding） |
+| `11-weather-error-fallback.png` | 天气接口失败时的降级错误态（中文提示 + 重试，日记功能不受影响） |
 
 > 另需补充 GitHub 仓库提交记录截图（分支与提交信息），用于证明 Git 协同过程。
 

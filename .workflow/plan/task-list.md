@@ -1,37 +1,69 @@
-# 濠电偛顕慨楣冾敋瑜庨幈銊╂偄閻撳海顦┑掳鍊曠€氥劑鍩€?
-> 闂備胶绮…鍫ュ春閺嶎厼鐒垫い鎴ｆ硶缁涘繒绱掓潏鈺傜彫- [ ]` 闁诲骸鐏氬姗€骞婃惔锝嗩潟闁瑰鍋為崣?闁?`- [x]` 闁诲海鎳撻幉陇銇愰崘顔藉仼妞ゆ帒瀚粻?
+# 任务列表
 
-## Phase 2 闂?Project Bootstrap
+> 状态：`- [ ]` 待开始 · `- [x]` 已完成
 
-- [x] T01 闂佽崵鍠愰悷杈╁緤妤ｅ啯鍊靛ù鐘差儐椤ュ棝鏌嶈閸撴瑦鏅ラ梺绋挎湰缁嬫帡鎮楅鎴掔箚婵°倕顑囬崚浼存煠閼姐倕鏋涢柟顔荤矙閹垻绮欑捄銊ゆ捣 `.workflow/readme.md` 濠?`readme/` 缂傚倷鐒﹀缁樻叏閻愵兛绻?- [x] T02 闂備礁鎲＄敮妤冩崲閸岀儑缍栭柟鐗堟緲缁€?`.workflow/plan.md` 濠?`plan/` 缂傚倷鐒﹀缁樻叏閻愵兛绻?- [ ] T03 闂備礁婀遍埛鍫ュ储閼测晝纾?uni-app Vue3 + Vite 闁诲氦顫夐幃鍫曞磿閹惰棄鐓濆┑鍌氭啞閺咁剟鏌涜濠€銉絢age.json / vite.config / index.html / main.js / App.vue / pages.json / manifest.json / uni.scss闂?
-- [ ] T04 闂備礁鎲＄敮妤冪矙閹寸姷纾?`.gitignore`闂備線娼уΛ鏂款潖?workflow/AGENTS.md`闂備線娼уΛ鏂款潖?workflow/tree.md`闂備線娼уΛ鏂款潖?workflow/decision.md`
-- [ ] T05 `git init` + 闂備礁鎲＄敮妤冩崲閸岀儑缍栭柟鐗堟緲缁犵敻鏌熼柇锔跨凹闁?`chore: initial commit with project scaffold and gitignore`
-- [ ] T06 闁诲海鍋ｉ崐娑樷枍閿濆鍋熸繛鎴欏灪閸庢鏌曟径鍫濆婵″弶娲滅槐鎺撶瑹閸喚浠肩紓浣瑰閺呯娀寮澶婃嵍缁惧彞绔or Backend 婵犵妲呴崑鈧柛瀣尰缁绘盯寮堕幋顓炲壉闂?Markdown fallback闂?
+## Phase 2 — Project Bootstrap
 
-## Phase 3 闂?Incremental Development
+- [x] T01 解析需求文档并生成 `.workflow/readme.md` 与 `readme/` 章节
+- [x] T02 初始化 `.workflow/plan.md` 与 `plan/` 章节
+- [x] T03 搭建 uni-app Vue3 + Vite 工程（`package.json` / `vite.config.js` / `index.html` / `main.js` / `App.vue` / `pages.json` / `manifest.json` / `uni.scss` / `scripts/uni.cjs`）
+- [x] T04 创建 `.gitignore`、`.gitattributes`、`.workflow/AGENTS.md`、`.workflow/tree.md`、`.workflow/decision.md`
+- [x] T05 `git init` + 初始提交 `chore: initial commit with project scaffold and gitignore`
+- [x] T06 建立知识索引（MCP 不可用、Python fallback 未启用 → Markdown fallback，状态记录于 `plan/vector-backend-status.md`）
 
-### 闂備礁鎲＄敮鎺懳涘▎鎾虫瀬?`feature/weather-module`
-- [x] T07 `utils/weather.js`闂備焦瀵х粙鎺楁偤濮楃巶 濠电姰鍨归悘鍫ュ疾濠婂牊鍎嶉柣銏犳啞閸庢ê霉閿濆牜娼愮悰濂告煟韫囨挾绠伴悗姘ュ姂閸┾偓妞ゆ垼娉曢崝宥吳庨崶璺虹仭闁?濠碉紕鍋涢鍛存煀閿濆鐒垫い鎺戝€搁弸鎴︽煟濡ゅ喚鐒炬い鏇秬缁犳盯骞橀幇浣告闂備線娼уΛ鏃堟倿閿曗偓铻為柍鍝勬噹鐎氬鏌ｉ弬鎸庢喐濠㈣鍔楅埀顒侇問閸犳牜鎹㈤幇顔瑰亾閸偆鍙€闁轰礁绉瑰畷濂稿閻樺弶鐦ｉ梻浣告啞閸ㄥ吋鎱ㄩ妶澶婃辈闁绘柨鍚嬮弲?
-- [x] T08 `test/utils/weather.spec.js`闂備焦瀵х粙鎺楁嚌妤ｅ啫桅濠㈣泛顭鈺呮煛閸愩劌鈧宕归幎鑺ョ厸闁告洦鍘煎瓭闂佹眹鍔庢慨鐢电矙婢跺鍎熼柕蹇嬪灩椤ユ洟鎮楀▓鍨灈缂佺粯鍔楅埀顒€鐏氶悡鈥崇暦閿熺姴鍗抽柣鎰絻缁楁艾鈹戦悙瀛樼稇妞ゆ垵鐗撻幆?- [x] T09 `services/weather.js`闂備焦瀵х粙鎺楁嚌妤ｅ啯鍋╅柣鎰靛墯婵?+ Open-Meteo 闁荤喐绮庢晶妤呭箰閸涘﹥娅犻柣妯哄暱缁剁偤鏌嶉崫鍕偓璇残?+ 闂傚倷绶￠崑鍕涘Δ鈧敃銏ゅ箻椤旇棄浠╅梺绯曞墲閻熝冾渻娴犲鐓?+ 10 闂備礁鎲＄敮鎺懳涘┑瀣闁规儳澧庣壕浠嬫煙閹咃紞闁?- [x] T10 `components/WeatherCard.vue`闂備焦瀵х粙鎺楁嚌妤ｅ啫桅濠㈣泛顭鈺呮煛閸屾氨浠㈡鐐灲閺岋絽螖閳ь剙霉閸曨厽顫曟繛鍡樻尭鐟欙附銇勯幇鍫曟闁哄應鏅犻幃褰掑炊鐠鸿櫣浠梺閫炲苯鍘告俊鐐村笧缁厼鐣濋崟顐ｆК闁硅壈鎻槐鏇㈩敂閹惰姤鐓曢柟鐑樺灦婢跺嫮鈧娲橀悡鈥崇暦濡ゅ懎唯闁靛鍎崇粙澶愭⒑?
+## Phase 3 — Incremental Development
 
-### 闂備礁鎲＄敮鎺懳涘▎鎾虫瀬?`feature/diary-crud`
-- [x] T11 `utils/validator.js` + 闂備礁鎲￠〃鍡椕洪弽顓炲偍闁规崘绉崷顓涘亾閿濆骸骞樻俊鍙夋倐閺屻劌鈽夊▎鎴殹濠碘槅鍋€閺呮繈骞忕€ｎ喖绠悘鐐靛劦閸嬫捇宕橀鑲╊攨闂佸搫娲ㄩ崰鎾存櫠閳ユ緞?
-- [x] T12 `services/diary.js`闂備焦瀵х粙鎺楁儗椤旀崘濮虫い鏍仜閺嬩線鏌ｅΔ鈧悧鍡欑矈閿曞倸绠?CRUD闂備焦瀵х粙鎴濐焽婵傜 / 闂備礁鎲＄敮鎺懳涘┑瀣ュ鑸靛姇閽冪喖鏌曟径妯煎帥闁?/ 闂備礁鎼ˇ顐﹀焵椤掆偓瀵爼顢曢悾宀€纾兼繛鎴炵懅濞叉挳鏌?/ 闂備胶顭堢换鎴炵箾婵犲洤鏋佹い鎾跺У鐎?/ 闂佽崵濮村ù鍕⒔閸曨垰纾?/ update / remove闂?
-- [x] T13 `uniCloud-aliyun/database/diary.schema.json` 濠?`db_init.json`闂備焦瀵х粙鎺戠暆缁嬪簱鏋栭柨鏇炲€哥憴锕傛煕椤愶絿鐭岄柣?schema
-- [x] T14 `components/DiaryItem.vue` + `components/EmptyState.vue`闂備焦瀵х粙鎺楁嚌妤ｅ叝鍥蓟閵夛箑浠洪梺闈浤涢崨顖滃帒濠?
+### 分支 `feature/core-utils`
 
-### 闂備礁鎲＄敮鎺懳涘▎鎾虫瀬?`feature/pages-ui`
-- [x] T15 `pages.json` + TabBar 闂佽崵濮嶉崘顭戜痪缂備緡鐓堥崳锝夊极瀹ュ拋娼╅棅顒佺ゴ閸嬫挻寰勯幇顓ф濡炪値鍋掗崢楣冩偡閵忋倖鍊靛ù锝呭暙椤ュ秹鏌涢埡浣瑰殗闁哄苯锕ら濂稿炊閳哄倻鈧?- [x] T16 濠碘槅鍋撶徊楣冩偋閻樿违?`pages/index/index.vue`
-- [x] T17 闂備礁鎲＄敮妤呫€冩径鎰ラ柛鎰ㄦ杺娴?`pages/list/list.vue`闂備焦瀵х粙鎴︽偋婵犲洤绠栫€规洖娲﹂～?缂傚倷鐒︾粙鎺楁儎椤栫偛鐒?闂備礁鎲＄敮鎺懳涘┑瀣?濠电偞鍨堕幐鎼侇敄閸℃ê鍨旀繛宸簻缁€鍡涙⒑閸噮鍎愰柣鎾亾闂?
-- [x] T18 闂佽崵濮村ù鍕⒔閸曨垰纾块煫鍥ㄦ煟娴?`pages/detail/detail.vue`
-- [x] T19 闂備礁鎼崐鐟邦熆濮椻偓璺?缂傚倸鍊搁崐褰掓偋閻愬灚顐芥い鎰剁祷娴?`pages/edit/edit.vue`
-- [x] T20 闂備胶鎳撻悺銊╁垂閻熸壋鏋?`pages/mine/mine.vue`
+- [x] T07 `constants/mood.js`、`constants/diary.js`、`constants/app.js`、`constants/config.js`：枚举与共享常量
+- [x] T08 `utils/weatherCode.js`、`utils/format.js`、`utils/validator.js`：天气码映射、日期格式化、表单校验
+- [x] T09 `tests/weatherCode.test.mjs`、`tests/format.test.mjs`、`tests/validator.test.mjs`：纯函数单元测试
 
-### 闂備礁鎲＄敮鎺懳涘▎鎾虫瀬?`feature/docs-delivery`
-- [x] T21 `README.md`闂備焦瀵х粙鎴︽偋韫囨稒鍋╂繝闈涙川椤?闂備礁鎲＄敮鎺懳涘Δ浣割嚤?闂備胶绮划鐘诲垂娴兼番鈧?闂佸搫顦弲婊堝礉濮椻偓閵?濠电偛鐡ㄧ划宥夊垂閻㈠灚顫曢柟杈剧畱閻?濠电姰鍨归悘鍫ュ疾濠婂牊鍎?API闂?
-- [x] T22 `docs/project-report.md`闂備焦瀵х粙鎴︽偋閹捐违鐎广儱顦伴崕搴亜閺冨洤浜圭痪鎯ь煼閺屾稑鈻庨幇顒備桓婵犳鍠撻崐婵嗙暦閵婏妇绡€闊洦娲滈ˇ?- [x] T23 闂備礁鎲￠懝楣冨嫉椤掑嫷鏁?`.workflow/tree.md`闂備線娼уΛ鏂款潖濮婎摬an.md`闂備線娼уΛ鏂款潖濮婃攨cision.md`
+### 分支 `feature/weather-module`
 
-## Phase 4 闂?Verification & Delivery
+- [x] T10 `utils/weatherApi.js`：请求地址拼装与 Open-Meteo 响应解析
+- [x] T11 `tests/weatherApi.test.mjs`：解析与降级单元测试
+- [x] T12 `services/weather.js`：定位 + 逆地理编码 + 当前天气 + 10 分钟缓存 + 城市兜底
+- [x] T13 `composables/useWeather.js`：天气状态组合式函数
+- [x] T14 `components/weather-card/weather-card.vue`：天气卡片（错误态、降级提示、刷新）
+- [x] T15 `components/city-picker/city-picker.vue`：城市搜索弹层
 
-- [x] T24 闂備礁鎲￠〃鍡椕洪弽顓炲偍闁规崘绉崷顓涘亾閿濆骸骞樻俊鍙夋倐濮婃椽顢曢敐鍕缂?- [x] T25 `build:h5` 闂備礁鎼鍛偓姘煎墰缁辨捇骞樼紒妯煎姷濠殿喗锚绾绢厾绮?- [x] T26 `build:mp-weixin` 闂備礁鎼鍛偓姘煎墰缁辨捇骞樼紒妯煎姷濠殿喗锚绾绢厾绮?- [x] T27 闂備浇妗ㄧ粈浣烘崲閹达箑绀夐柛娑卞枤閳瑰秹鏌嶉埡浣告殨缂佽鲸鐗楁穱濠囶敃閻旇渹澹曠紓鍌欐缁屽爼宕瑰ú顎宕ㄩ弶鎴ｆ憰?
-- [x] T28 濠电偛鐡ㄩ崵搴ㄥ磹閹捐泛鍨濇い鏍仜缁狀噣鏌曟径鍫濆姕闁?
+### 分支 `feature/diary-crud`
+
+- [x] T16 `utils/diaryQuery.js`、`utils/diaryStore.js`：查询参数归一化、视图模型转换、本地筛选/排序/分页/统计
+- [x] T17 `tests/diaryQuery.test.mjs`、`tests/diaryStore.test.mjs`：查询与本地存储算法单元测试
+- [x] T18 `services/localDiaryStore.js`：本地存储数据源与示例种子数据
+- [x] T19 `services/diary.js`：数据访问统一入口（`DATA_SOURCE` 切换 local / cloud）
+- [x] T20 `uniCloud-aliyun/database/diary.schema.json` + `db_init.json`：云数据库集合 schema 与初始化数据
+- [x] T21 `components/diary-item/diary-item.vue`、`components/empty-state/empty-state.vue`：复用组件
+- [x] T22 `pages.json`：5 个页面 + 3 个 TabBar + easycom 配置；`static/tab-*.png` 图标
+- [x] T23 `pages/index/index.vue`：首页（问候语 + 天气卡片 + 最近日记）
+- [x] T24 `pages/list/list.vue`：列表页（搜索 / 心情筛选 / 收藏筛选 / 分页 / 下拉刷新）
+- [x] T25 `pages/detail/detail.vue`：详情页（收藏 / 删除 / 编辑入口）
+- [x] T26 `pages/edit/edit.vue`：写日记 / 编辑（表单校验 + 天气快照）
+- [x] T27 `pages/mine/mine.vue`：我的（统计 / 数据存储说明 / 应用信息）
+
+### 分支 `feature/docs-delivery`
+
+- [x] T28 `README.md`：项目简介、功能、技术清单、目录结构、运行步骤、数据存储与天气 API 说明、分工
+- [x] T29 `docs/project-report.md`：项目开发报告
+- [x] T30 `docs/screenshots/`：10 张实际运行截图
+- [x] T31 同步 `.workflow/tree.md`、`plan/`、`decision.md`
+
+## Phase 4 — Verification & Delivery
+
+- [x] T32 单元测试通过（`npm test`，53 / 53）
+- [x] T33 H5 构建通过（`npm run build:h5`）
+- [x] T34 微信小程序构建通过（`npm run build:mp-weixin`）
+- [x] T35 HBuilderX 5.24 编译运行通过（`launch web` → `http://localhost:5173/`）
+- [x] T36 真实浏览器端到端验证（Playwright，24 / 24 通过）
+- [x] T37 验证中发现的 7 个缺陷已修复并回归
+- [x] T38 敏感信息检索检查（无 Key / Token / 密码）
+- [x] T39 交付报告输出
+
+## 待用户完成（非 Agent 可代办）
+
+- [ ] U01 推送至 GitHub 远程仓库（需仓库地址与凭证；当前环境无 `GITHUB_TOKEN` / `gh`）
+- [ ] U02 替换 README 与报告中的分工占位为实际组员姓名学号
+- [ ] U03 微信小程序真机：填写 `manifest.json` 的 `mp-weixin.appid` 并配置 request 合法域名
+- [ ] U04 补充 GitHub 提交记录截图（用于证明 Git 协同过程）

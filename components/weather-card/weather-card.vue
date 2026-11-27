@@ -23,6 +23,13 @@ const groupClass = computed(() =>
     : 'weather-card--unknown'
 )
 
+/** 无数据时区分「加载中」与「已失败」，避免失败后仍显示「定位中…」 */
+const cityText = computed(() => {
+  if (props.weather?.city) return props.weather.city
+  if (props.error) return '天气不可用'
+  return '定位中…'
+})
+
 const metaList = computed(() => {
   const data = props.weather
   if (!data) return []
@@ -53,7 +60,7 @@ function dayLabel(dateString, index) {
     <view class="weather-card__head">
       <view class="weather-card__city" @click="emit('pick-city')">
         <uni-icons type="location-filled" size="16" color="#ffffff" />
-        <text class="weather-card__city-name">{{ weather?.city || '定位中…' }}</text>
+        <text class="weather-card__city-name">{{ cityText }}</text>
         <uni-icons type="bottom" size="12" color="#ffffff" />
       </view>
 

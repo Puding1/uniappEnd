@@ -28,7 +28,7 @@
 | 数据 | **默认本地存储**（零配置）；可切换 uniCloud 云数据库（见下文） |
 | 天气 | `uni.getLocation` + Open-Meteo + BigDataCloud 逆地理编码（均免 Key） |
 | 样式 | SCSS、`rpx` 适配、flex 布局、全局变量集中在 `uni.scss` |
-| 测试 | `node --test`（48 个纯逻辑用例） |
+| 测试 | `node --test`（53 个纯逻辑用例） |
 
 ## 目录结构
 
@@ -173,7 +173,7 @@ export const DATA_SOURCE = 'cloud'
 
 已在 **HBuilderX 5.24** 中导入并运行成功（`运行 → 运行到浏览器`，http://localhost:5173）。
 
-- 单元测试：48 / 48 通过
+- 单元测试：53 / 53 通过
 - H5 构建 / 微信小程序构建：均通过
 - 真实浏览器端到端验证：24 / 24 通过（页面跳转、传参、增删改查、搜索筛选、分页、校验、天气定位与城市切换）
 

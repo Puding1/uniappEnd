@@ -56,6 +56,18 @@ export function saveCity(city) {
   }
 }
 
+/** 网络错误 → 面向用户的中文提示，避免直接抛出 errMsg 技术信息 */
+export function toReadableNetworkError(rawMessage) {
+  const message = String(rawMessage ?? '')
+
+  if (/timeout|timed out/i.test(message)) return '网络请求超时，请稍后重试'
+  if (/request:fail|network|ERR_|failed to fetch/i.test(message)) return '网络连接失败，请检查网络'
+  if (/HTTP 4\d\d/.test(message)) return '天气服务暂时不可用，请稍后重试'
+  if (/HTTP 5\d\d/.test(message)) return '天气服务异常，请稍后重试'
+
+  return message || '网络请求失败'
+}
+
 function request(options) {
   return new Promise((resolve, reject) => {
     uni.request({
@@ -68,7 +80,7 @@ function request(options) {
           reject(new Error(`请求失败（HTTP ${res.statusCode}）`))
         }
       },
-      fail: (err) => reject(new Error(err?.errMsg || '网络请求失败')),
+      fail: (err) => reject(new Error(toReadableNetworkError(err?.errMsg))),
     })
   })
 }

@@ -7,7 +7,7 @@ uni-app 日记备忘录应用，并以 GitHub 记录完整的分支与提交历�
 
 ## 当前状态
 
-`PLAN_READY`
+`DONE`
 
 ## 章节索引
 
@@ -28,6 +28,6 @@ uni-app 日记备忘录应用，并以 GitHub 记录完整的分支与提交历�
 | Phase | 状态 |
 | --- | --- |
 | 1. Requirement Analysis | 已完成 |
-| 2. Project Bootstrap | 进行中 |
-| 3. Incremental Development | 待开始 |
-| 4. Verification & Delivery | 待开始 |
+| 2. Project Bootstrap | 已完成 |
+| 3. Incremental Development | 已完成 |
+| 4. Verification & Delivery | 已完成 |
