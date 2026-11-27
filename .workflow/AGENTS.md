@@ -9,7 +9,8 @@
 | --- | --- |
 | 框架 | uni-app（Vue3 + Vite，编译器 5.34） |
 | 页面语法 | Vue3 `<script setup>` |
-| 云开发 | uniCloud（`uniCloud.database()`），云数据库集合 `diary` |
+| 云开发 | uniCloud（`uniCloud.database()`），云数据库集合 `diary`；**默认关闭**，由 `constants/config.js` 的 `DATA_SOURCE` 控制 |
+| 数据源 | 默认 `local`（`uni.setStorageSync`），零配置可运行；`cloud` 时走 uniCloud |
 | UI | uni-ui 1.5.12（`uni_modules/` 内置：card / icons / tag / load-more / search-bar） |
 | 样式 | SCSS，`rpx` 单位，flex 布局，全局变量见 `uni.scss` |
 | 测试 | Node.js 内置 `node --test`（纯函数层） |
@@ -69,7 +70,8 @@ MUST NOT：
 
 - 页面必须使用 `<script setup>`；生命周期优先用 `@dcloudio/uni-app` 的 `onLoad` / `onShow` / `onPullDownRefresh` / `onReachBottom`。
 - `v-for` 必须绑定稳定 `key`。
-- 所有云数据库操作必须包裹 try/catch，并使用 `uni.showLoading` / `uni.hideLoading` + `uni.showToast` 反馈。
+- 所有数据操作必须包裹 try/catch，并使用 `uni.showLoading` / `uni.hideLoading` + `uni.showToast` 反馈。
+- 数据访问统一走 `services/diary.js`，禁止页面直接调用 `uniCloud` 或 `uni.setStorageSync` 存取日记。
 - 纯逻辑（映射、校验、格式化）放 `utils/` 并配单元测试；组件与页面不直接实现算法逻辑。
 - 样式：`<style scoped lang="scss">`，优先复用 `uni.scss` 变量与 `App.vue` 中的 `.dm-*` 工具类。
 - 注释：只解释“为什么”，不复述“做了什么”。

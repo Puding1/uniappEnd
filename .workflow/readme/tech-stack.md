@@ -6,7 +6,7 @@
 | --- | --- |
 | 框架 | uni-app（Vue3 + Vite 编译链路） |
 | 语法 | Vue3 `script setup`（统一，不使用 Options API 页面） |
-| 云开发 | uniCloud 云开发 + 云数据库（客户端 `uniCloud.database()`） |
+| 数据存储 | **默认本地存储**（`uni.setStorageSync`，零配置可运行）；**可切换** uniCloud 云数据库（`constants/config.js` 的 `DATA_SOURCE`） |
 | 组件库 | uni-ui（easycom 自动引入） |
 | 布局与单位 | flex / grid 布局，`rpx` 移动端适配 |
 | 内置组件 | `view` `text` `image` `scroll-view` `input` `button` |
@@ -19,7 +19,8 @@
 - 响应式：`ref` `reactive` `computed`。
 - 渲染：`v-model` `v-for`（MUST 绑定 `key`）`v-if` / `v-show`。
 - 交互反馈：`uni.showLoading` `uni.hideLoading` `uni.showToast` `uni.showModal`。
-- 云数据库：`add` `get` `where` `skip` `limit` `orderBy` `doc().update()` `doc().remove()`。
+- 云数据库：`add` `get` `where` `skip` `limit` `orderBy` `doc().update()` `doc().remove()`（`DATA_SOURCE = 'cloud'` 时启用）。
+- 本地存储：`uni.setStorageSync` / `uni.getStorageSync`（默认数据源）。
 - 定位：`uni.getLocation`。
 - 网络：`uni.request`（天气 API）。
 

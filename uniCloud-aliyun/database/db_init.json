@@ -1,0 +1,35 @@
+{
+  "collections": [
+    {
+      "collectionName": "diary",
+      "data": [
+        {
+          "title": "欢迎使用 DiaryMemo",
+          "content": "这是第一条示例日记。\n\n你可以点击右上角写日记，记录今天的心情；也可以长按列表项删除，或在详情页编辑。\n\n天气会随定位自动更新，日记保存当时天气，方便以后回忆那天的天空。",
+          "mood": "happy",
+          "isFavorite": true,
+          "weather": {
+            "city": "广州",
+            "weatherCode": 1,
+            "temperature": 26
+          },
+          "createdAt": 1732406400000,
+          "updatedAt": 1732406400000
+        },
+        {
+          "title": "午后的一杯咖啡",
+          "content": "图书馆四楼靠窗的位置，阳光刚好落在笔记本上。\n写完页面路由那一节，顺手把这周的计划排了一遍。",
+          "mood": "calm",
+          "isFavorite": false,
+          "weather": {
+            "city": "广州",
+            "weatherCode": 3,
+            "temperature": 22
+          },
+          "createdAt": 1732320000000,
+          "updatedAt": 1732320000000
+        }
+      ]
+    }
+  ]
+}

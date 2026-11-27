@@ -1,0 +1,71 @@
+{
+  "bsonType": "object",
+  "required": ["title", "content"],
+  "permission": {
+    "read": true,
+    "create": true,
+    "update": true,
+    "delete": true
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "title": {
+      "bsonType": "string",
+      "title": "标题",
+      "maxLength": 40,
+      "trim": "both"
+    },
+    "content": {
+      "bsonType": "string",
+      "title": "正文",
+      "maxLength": 2000,
+      "trim": "both"
+    },
+    "mood": {
+      "bsonType": "string",
+      "title": "心情",
+      "enum": ["happy", "calm", "tired", "sad", "angry"],
+      "defaultValue": "calm"
+    },
+    "isFavorite": {
+      "bsonType": "bool",
+      "title": "是否收藏",
+      "defaultValue": false
+    },
+    "weather": {
+      "bsonType": "object",
+      "title": "天气快照",
+      "description": "创建日记时的天气，历史记录保留当时数据",
+      "properties": {
+        "city": {
+          "bsonType": "string",
+          "title": "城市"
+        },
+        "weatherCode": {
+          "bsonType": "int",
+          "title": "WMO 天气码"
+        },
+        "temperature": {
+          "bsonType": "int",
+          "title": "温度（摄氏度）"
+        }
+      }
+    },
+    "createdAt": {
+      "bsonType": "timestamp",
+      "title": "创建时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    },
+    "updatedAt": {
+      "bsonType": "timestamp",
+      "title": "更新时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    }
+  }
+}

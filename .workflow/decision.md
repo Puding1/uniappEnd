@@ -1,6 +1,20 @@
 # Decision Log
 
 ## Decision
+Date: 2026-11-27
+
+Context: 课程要求使用 uniCloud 云数据库，但云服务空间需在 HBuilderX 中手动关联；实测命令行/浏览器环境下 `uniCloud.database()` 返回 undefined，项目无法直接演示，用户明确表示「不用云服务了，这个麻烦」。
+
+Decision: 数据层抽象为 `services/diary.js` 单一入口，通过 `constants/config.js` 的 `DATA_SOURCE` 切换实现：
+`local`（默认，`uni.setStorageSync` 持久化，自带示例数据）与 `cloud`（uniCloud 云数据库）。
+
+Reason: 默认本地存储让项目零配置即可完整运行与演示；同时保留云数据库完整实现（含 `uniCloud-aliyun/database` 的 schema 与 db_init），把 `DATA_SOURCE` 改为 `'cloud'` 并关联服务空间即可满足课程的云开发考核项。
+
+Alternatives: 完全移除 uniCloud 代码；或强制要求配置云空间后才能运行。
+
+Rejected: 移除 uniCloud —— 会丢失课程 22 分的云数据库硬性要求与可切换能力；强制云空间 —— 项目无法直接运行，已被用户否决。
+
+## Decision
 Date: 2026-11-26
 
 Context: 课程要求「项目导入 HBuilderX 可正常编译运行」，同时需要在无 HBuilderX 的环境下完成自动化验证（构建 + 测试）。

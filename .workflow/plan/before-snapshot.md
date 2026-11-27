@@ -7,3 +7,5 @@
 | 2026-11-26 10:52 | `2fb8c43` | `feature/core-utils` | `constants/mood.js` `constants/diary.js` `utils/weatherCode.js` `utils/format.js` `utils/validator.js` `tests/*.test.mjs` | `L1` |
 
 | 2026-11-26 11:10 | `bc9d17f` | `feature/weather-module` | `services/weather.js` `utils/weatherApi.js` `composables/useWeather.js` `components/weather-card/*` `components/city-picker/*` `pages/index/index.vue` | `L2` |
+
+| 2026-11-27 13:50 | `77850fa` | `feature/diary-crud` | `services/diary.js` `services/localDiaryStore.js` `utils/diaryQuery.js` `utils/diaryStore.js` `components/diary-item/*` `components/empty-state/*` `pages/{index,list,detail,edit,mine}` `pages.json` `static/*.png` `uniCloud-aliyun/database/*` | `L3` |
