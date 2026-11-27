@@ -112,7 +112,8 @@ function onQuickPick(name) {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 90;
+  /* 必须高于 uni-app 内置 TabBar 的层级，否则弹层底部会被 TabBar 拦截点击 */
+  z-index: 1000;
 }
 
 .city-picker__mask {
@@ -127,7 +128,8 @@ function onQuickPick(name) {
 .city-picker__panel {
   position: absolute;
   right: 0;
-  bottom: 0;
+  /* --window-bottom 为 TabBar 高度，非 Tab 页为 0，保证弹层不被 TabBar 遮挡 */
+  bottom: var(--window-bottom, 0);
   left: 0;
   max-height: 78vh;
   padding: $dm-space-lg;

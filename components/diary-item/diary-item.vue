@@ -35,12 +35,13 @@ function onToggleFavorite() {
 
       <view class="diary-item__head-right">
         <text class="diary-item__time">{{ diary.timeText }}</text>
-        <uni-icons
-          :type="diary.isFavorite ? 'star-filled' : 'star'"
-          size="16"
-          :color="diary.isFavorite ? '#e8a13a' : '#c9ced9'"
-          @click.stop="onToggleFavorite"
-        />
+        <view class="diary-item__fav" @click.stop="onToggleFavorite">
+          <uni-icons
+            :type="diary.isFavorite ? 'star-filled' : 'star'"
+            size="16"
+            :color="diary.isFavorite ? '#e8a13a' : '#c9ced9'"
+          />
+        </view>
       </view>
     </view>
 
@@ -100,6 +101,12 @@ function onToggleFavorite() {
   font-size: 22rpx;
   color: $dm-muted;
   margin-right: $dm-space-sm;
+}
+
+.diary-item__fav {
+  display: flex;
+  align-items: center;
+  padding: 4rpx;
 }
 
 .diary-item__title {

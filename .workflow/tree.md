@@ -49,6 +49,8 @@ uniappEnd/                       项目根（HBuilderX 可直接导入）
 ├── uni_modules/                 内置 uni-ui 组件（card/icons/tag/load-more/search-bar）
 ├── uniCloud-aliyun/database/    云数据库集合 schema 与初始化数据（可选启用）
 ├── tests/                       node --test 单元测试（*.test.mjs）
-├── docs/project-report.md       项目开发报告
+├── docs/
+│   ├── project-report.md        项目开发报告
+│   └── screenshots/            运行截图（10 张）
 └── static/                      TabBar 图标
 ```

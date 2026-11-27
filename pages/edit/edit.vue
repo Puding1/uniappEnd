@@ -28,7 +28,8 @@ const form = reactive({
 })
 
 const diaryId = ref('')
-const weatherSource = ref(null)
+/** 编辑模式下保留日记原有天气快照，不被当前天气覆盖 */
+const savedWeather = ref(null)
 const submitting = ref(false)
 const pageLoading = ref(false)
 const errorMessage = ref('')
@@ -40,10 +41,16 @@ const canSubmit = computed(
   () => !submitting.value && form.title.trim().length > 0 && form.content.trim().length > 0
 )
 
+const savedWeatherText = computed(() => {
+  const saved = savedWeather.value
+  if (!saved?.city) return '这篇日记没有记录天气'
+
+  const temperature = Number.isFinite(saved.temperature) ? `${saved.temperature}°C` : ''
+  return ['创建时天气：', saved.city, temperature ? ` ${temperature}` : ''].join('')
+})
+
 async function loadDiary() {
   if (!isEdit.value) {
-    // 新建时用当前天气作为快照来源
-    weatherSource.value = weather.value
     refreshWeather()
     return
   }
@@ -60,7 +67,7 @@ async function loadDiary() {
     form.content = detail.content
     form.mood = detail.mood
     form.isFavorite = detail.isFavorite
-    weatherSource.value = detail.weather ? { ...detail.weather } : null
+    savedWeather.value = detail.weather ? { ...detail.weather } : null
   } catch (error) {
     console.error('[edit] 加载日记失败', error)
     errorMessage.value = error.message
@@ -71,18 +78,6 @@ async function loadDiary() {
 
 function selectMood(value) {
   form.mood = value
-}
-
-function toggleFavorite() {
-  form.isFavorite = !form.isFavorite
-}
-
-function onWeatherRefresh() {
-  refreshWeather({ force: true })
-  // 快照跟随最新天气
-  setTimeout(() => {
-    weatherSource.value = weather.value
-  }, 0)
 }
 
 async function submit() {
@@ -100,7 +95,7 @@ async function submit() {
     if (isEdit.value) {
       await updateDiary(diaryId.value, form)
     } else {
-      await createDiary(form, weatherSnapshot() || snapshotFromSource())
+      await createDiary(form, weatherSnapshot())
     }
     uni.hideLoading()
     uni.showToast({ title: isEdit.value ? '已保存' : '已发布', icon: 'success' })
@@ -110,18 +105,6 @@ async function submit() {
     uni.showToast({ title: error.message, icon: 'none' })
   } finally {
     submitting.value = false
-  }
-}
-
-/** 编辑页天气卡片可能没有拉取过天气，这里回退到已加载的日记快照 */
-function snapshotFromSource() {
-  const source = weatherSource.value
-  if (!source || !source.city) return null
-
-  return {
-    city: source.city,
-    weatherCode: Number.isFinite(source.weatherCode) ? source.weatherCode : null,
-    temperature: Number.isFinite(source.temperature) ? source.temperature : null,
   }
 }
 
@@ -149,7 +132,7 @@ onLoad((options) => {
         <text class="edit-page__error-text">{{ errorMessage }}</text>
       </view>
 
-      <!-- 天气快照：只读展示，防止误改 -->
+      <!-- 天气快照：新增时展示实时天气，编辑时只读展示原快照，避免覆盖历史 -->
       <view class="edit-page__weather">
         <WeatherCard
           v-if="!isEdit"
@@ -157,20 +140,12 @@ onLoad((options) => {
           :loading="weatherLoading"
           :error="weatherError"
           compact
-          @refresh="onWeatherRefresh"
+          @refresh="refreshWeather({ force: true })"
           @pick-city="openCityPicker"
         />
         <view v-else class="edit-page__snapshot">
           <uni-icons type="cloud" size="14" color="#949cad" />
-          <text class="edit-page__snapshot-text">
-            {{
-              weatherSource?.city
-                ? `创建时天气：${weatherSource.city} ${
-                    Number.isFinite(weatherSource.temperature) ? weatherSource.temperature + '°C' : ''
-                  }`.trim()
-                : '这篇日记没有记录天气'
-            }}
-          </text>
+          <text class="edit-page__snapshot-text">{{ savedWeatherText }}</text>
         </view>
       </view>
 
@@ -217,7 +192,7 @@ onLoad((options) => {
           </view>
         </view>
 
-        <view class="edit-page__field edit-page__field--row" @click="toggleFavorite">
+        <view class="edit-page__field edit-page__field--row">
           <view class="edit-page__favorite">
             <text class="edit-page__label">加入收藏</text>
             <text class="edit-page__hint">收藏的日记可以在列表页快速筛选</text>

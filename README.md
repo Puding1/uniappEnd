@@ -169,6 +169,17 @@ export const DATA_SOURCE = 'cloud'
 - 分支策略：`main` 保持可运行，功能分支 `feature/xxx` 开发后合并回 `main`
 - 提交规范：Conventional Commits（`feat` / `fix` / `docs` / `refactor` / `test` / `chore`）
 
+## 验证与截图
+
+已在 **HBuilderX 5.24** 中导入并运行成功（`运行 → 运行到浏览器`，http://localhost:5173）。
+
+- 单元测试：48 / 48 通过
+- H5 构建 / 微信小程序构建：均通过
+- 真实浏览器端到端验证：24 / 24 通过（页面跳转、传参、增删改查、搜索筛选、分页、校验、天气定位与城市切换）
+
+运行截图见 [`docs/screenshots/`](docs/screenshots/)（10 张，覆盖首页/列表/详情/写日记/我的/搜索/筛选/城市切换）。
+详细验证记录与缺陷修复过程见 [`docs/project-report.md`](docs/project-report.md)。
+
 ## 已实现的技术考核点
 
 | 考核点 | 落点 |
