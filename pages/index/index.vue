@@ -6,8 +6,8 @@ import DiaryItem from '@/components/diary-item/diary-item.vue'
 import EmptyState from '@/components/empty-state/empty-state.vue'
 import WeatherCard from '@/components/weather-card/weather-card.vue'
 import { useWeather } from '@/composables/useWeather.js'
-import { listRecentDiaries } from '@/services/diary.js'
-import { formatDate } from '@/utils/format.js'
+import { listRecentDiaries, updateDiary } from '@/services/diary.js'
+import { formatAlmanacDate } from '@/utils/format.js'
 
 const {
   weather,
@@ -23,19 +23,15 @@ const recent = ref([])
 const recentLoading = ref(false)
 const recentError = ref('')
 
-const todayText = computed(() => {
-  const now = new Date()
-  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  return `${formatDate(now)} ${weekdays[now.getDay()]}`
-})
+const todayAlmanac = computed(() => formatAlmanacDate(new Date()))
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
-  if (hour < 6) return '夜深了'
-  if (hour < 11) return '早上好'
-  if (hour < 14) return '中午好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
+  if (hour < 6) return '夜阑灯下 · 宜静心记事'
+  if (hour < 11) return '晨光初透 · 早安'
+  if (hour < 14) return '日影正中 · 午安'
+  if (hour < 18) return '午后微风 · 下午好'
+  return '暮色四合 · 晚上好'
 })
 
 const hasRecent = computed(() => recent.value.length > 0)
@@ -66,6 +62,21 @@ function goList() {
   uni.switchTab({ url: '/pages/list/list' })
 }
 
+async function onToggleFavorite(diary) {
+  try {
+    await updateDiary(diary.id, {
+      title: diary.title,
+      content: diary.content,
+      mood: diary.mood,
+      isFavorite: !diary.isFavorite,
+    })
+    diary.isFavorite = !diary.isFavorite
+    uni.showToast({ title: diary.isFavorite ? '已收入珍藏' : '已取消珍藏', icon: 'none' })
+  } catch (error) {
+    uni.showToast({ title: error.message, icon: 'none' })
+  }
+}
+
 onShow(() => {
   refreshWeather()
   loadRecent()
@@ -74,13 +85,21 @@ onShow(() => {
 
 <template>
   <view class="home">
-    <view class="home__header">
-      <view class="home__greeting">
-        <text class="home__greeting-text">{{ greeting }}</text>
-        <text class="home__date">{{ todayText }}</text>
+    <!-- 台历式抬头：大号衬线日期 + 节律问候 + 提笔入口 -->
+    <view class="home__masthead">
+      <view class="home__almanac">
+        <text class="home__day">{{ todayAlmanac.day }}</text>
+        <view class="home__date-meta">
+          <text class="home__ym">
+            {{ todayAlmanac.yearMonth }} · {{ todayAlmanac.weekday }}
+          </text>
+          <text class="home__greeting">{{ greeting }}</text>
+        </view>
       </view>
+
       <view class="home__write" @click="createDiary">
-        <uni-icons type="compose" size="18" color="#ffffff" />
+        <uni-icons type="compose" size="16" color="#fbf8f1" />
+        <text class="home__write-text">提笔</text>
       </view>
     </view>
 
@@ -94,29 +113,38 @@ onShow(() => {
 
     <view class="home__section">
       <view class="home__section-head">
-        <text class="home__section-title">最近日记</text>
-        <text class="home__section-more" @click="goList">全部 ›</text>
+        <view class="home__section-title-wrap">
+          <view class="home__seal-dot" />
+          <text class="home__section-title">近日手记</text>
+        </view>
+        <text class="home__section-more" @click="goList">全部目录 ›</text>
       </view>
 
       <EmptyState
         v-if="recentError"
-        icon="⚠️"
-        title="加载失败"
+        variant="error"
+        title="手记读取失败"
         :description="recentError"
-        action-text="重试"
+        action-text="重新加载"
         compact
         @action="loadRecent"
       />
 
       <template v-else>
-        <DiaryItem v-for="item in recent" :key="item.id" :diary="item" @click="openDetail" />
+        <DiaryItem
+          v-for="item in recent"
+          :key="item.id"
+          :diary="item"
+          @click="openDetail"
+          @toggle-favorite="onToggleFavorite"
+        />
 
         <EmptyState
           v-if="!recentLoading && !hasRecent"
-          icon="📝"
-          title="今天还没有记录"
-          description="写下第一篇日记，顺便记下今天的天气"
-          action-text="写日记"
+          variant="journal"
+          title="纸页尚白，待你落笔"
+          description="记下今天的心情与见闻，顺便封存此刻窗外的天气"
+          action-text="写下第一篇"
           compact
           @action="createDiary"
         />
@@ -134,39 +162,69 @@ onShow(() => {
   background-color: $dm-bg;
 }
 
-.home__header {
+.home__masthead {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: $dm-space-md;
   margin-bottom: $dm-space-lg;
+  border-bottom: 1rpx solid $dm-line-strong;
+}
+
+.home__almanac {
+  display: flex;
+  align-items: center;
+}
+
+.home__day {
+  font-family: $dm-font-serif;
+  font-size: 72rpx;
+  font-weight: 700;
+  line-height: 1;
+  color: $dm-ink;
+  letter-spacing: -1rpx;
+}
+
+.home__date-meta {
+  display: flex;
+  flex-direction: column;
+  margin-left: 18rpx;
+  padding-left: 18rpx;
+  border-left: 1rpx solid $dm-line-strong;
+}
+
+.home__ym {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: $dm-muted;
 }
 
 .home__greeting {
-  display: flex;
-  flex-direction: column;
-}
-
-.home__greeting-text {
-  font-size: 40rpx;
+  margin-top: 4rpx;
+  font-family: $dm-font-serif;
+  font-size: 28rpx;
   font-weight: 600;
   color: $dm-ink;
-}
-
-.home__date {
-  margin-top: 4rpx;
-  font-size: 24rpx;
-  color: $dm-muted;
 }
 
 .home__write {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76rpx;
-  height: 76rpx;
-  background: linear-gradient(135deg, #e8734a 0%, #f0a24d 100%);
-  border-radius: 50%;
-  box-shadow: 0 8rpx 24rpx rgba(232, 115, 74, 0.35);
+  height: 68rpx;
+  padding: 0 26rpx;
+  background-color: $dm-ink-btn;
+  border-radius: $dm-radius-sm;
+  box-shadow: 0 6rpx 16rpx rgba(36, 33, 29, 0.14);
+}
+
+.home__write-text {
+  margin-left: 8rpx;
+  font-size: 25rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+  color: #fbf8f1;
 }
 
 .home__section {
@@ -177,10 +235,25 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: $dm-space-md;
+}
+
+.home__section-title-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.home__seal-dot {
+  width: 10rpx;
+  height: 28rpx;
+  margin-right: 12rpx;
+  background-color: $dm-primary;
+  border-radius: 3rpx;
 }
 
 .home__section-title {
-  font-size: 30rpx;
+  font-family: $dm-font-serif;
+  font-size: 34rpx;
   font-weight: 600;
   color: $dm-ink;
 }

@@ -8,6 +8,7 @@ import { DIARY_CONTENT_MAX, DIARY_TITLE_MAX } from '@/constants/diary.js'
 import { MOODS, DEFAULT_MOOD } from '@/constants/mood.js'
 import { createDiary, getDiaryById, updateDiary } from '@/services/diary.js'
 import { validateDiaryForm } from '@/utils/validator.js'
+import { getWeatherArtwork, getWeatherLabel } from '@/utils/weatherCode.js'
 
 const {
   weather,
@@ -36,17 +37,20 @@ const errorMessage = ref('')
 
 const isEdit = computed(() => Boolean(diaryId.value))
 const titleCount = computed(() => `${form.title.length}/${DIARY_TITLE_MAX}`)
-const contentCount = computed(() => `${form.content.length}/${DIARY_CONTENT_MAX}`)
+const contentCount = computed(() => `${form.content.length} / ${DIARY_CONTENT_MAX} 字`)
 const canSubmit = computed(
   () => !submitting.value && form.title.trim().length > 0 && form.content.trim().length > 0
 )
 
+const savedWeatherThumb = computed(() => getWeatherArtwork(savedWeather.value?.weatherCode))
+
 const savedWeatherText = computed(() => {
   const saved = savedWeather.value
-  if (!saved?.city) return '这篇日记没有记录天气'
+  if (!saved?.city) return '创建时未记录天气快照'
 
-  const temperature = Number.isFinite(saved.temperature) ? `${saved.temperature}°C` : ''
-  return ['创建时天气：', saved.city, temperature ? ` ${temperature}` : ''].join('')
+  const temperature = Number.isFinite(saved.temperature) ? ` ${Math.round(saved.temperature)}°C` : ''
+  const cond = Number.isFinite(saved.weatherCode) ? ` · ${getWeatherLabel(saved.weatherCode)}` : ''
+  return `${saved.city}${temperature}${cond}`
 })
 
 async function loadDiary() {
@@ -59,7 +63,7 @@ async function loadDiary() {
   try {
     const detail = await getDiaryById(diaryId.value)
     if (!detail) {
-      errorMessage.value = '日记不存在或已被删除'
+      errorMessage.value = '手记不存在或已被删除'
       return
     }
 
@@ -80,6 +84,10 @@ function selectMood(value) {
   form.mood = value
 }
 
+function toggleFavoriteSwitch() {
+  form.isFavorite = !form.isFavorite
+}
+
 async function submit() {
   const message = validateDiaryForm(form)
   if (message) {
@@ -89,7 +97,7 @@ async function submit() {
   if (submitting.value) return
 
   submitting.value = true
-  uni.showLoading({ title: isEdit.value ? '保存中' : '发布中', mask: true })
+  uni.showLoading({ title: isEdit.value ? '保存中' : '封存中', mask: true })
 
   try {
     if (isEdit.value) {
@@ -98,7 +106,7 @@ async function submit() {
       await createDiary(form, weatherSnapshot())
     }
     uni.hideLoading()
-    uni.showToast({ title: isEdit.value ? '已保存' : '已发布', icon: 'success' })
+    uni.showToast({ title: isEdit.value ? '已保存修订' : '已落笔归档', icon: 'success' })
     setTimeout(() => uni.navigateBack(), 500)
   } catch (error) {
     uni.hideLoading()
@@ -115,7 +123,7 @@ function cancel() {
 onLoad((options) => {
   diaryId.value = options?.id || ''
   if (diaryId.value) {
-    uni.setNavigationBarTitle({ title: '编辑日记' })
+    uni.setNavigationBarTitle({ title: '修订手记' })
   }
   loadDiary()
 })
@@ -124,7 +132,7 @@ onLoad((options) => {
 <template>
   <view class="edit-page">
     <view v-if="pageLoading" class="edit-page__tip">
-      <text class="edit-page__tip-text">加载中…</text>
+      <text class="edit-page__tip-text">正在铺展信笺…</text>
     </view>
 
     <template v-else>
@@ -132,7 +140,7 @@ onLoad((options) => {
         <text class="edit-page__error-text">{{ errorMessage }}</text>
       </view>
 
-      <!-- 天气快照：新增时展示实时天气，编辑时只读展示原快照，避免覆盖历史 -->
+      <!-- 天气快照：新增时展示实时窗景邮戳，编辑时只读展示历史快照 -->
       <view class="edit-page__weather">
         <WeatherCard
           v-if="!isEdit"
@@ -144,77 +152,85 @@ onLoad((options) => {
           @pick-city="openCityPicker"
         />
         <view v-else class="edit-page__snapshot">
-          <uni-icons type="cloud" size="14" color="#949cad" />
-          <text class="edit-page__snapshot-text">{{ savedWeatherText }}</text>
+          <image class="edit-page__snapshot-thumb" :src="savedWeatherThumb" mode="aspectFill" />
+          <view class="edit-page__snapshot-body">
+            <text class="edit-page__snapshot-label">历史天色存档（编辑不覆盖原天气）</text>
+            <text class="edit-page__snapshot-text">{{ savedWeatherText }}</text>
+          </view>
         </view>
       </view>
 
-      <view class="edit-page__card">
-        <view class="edit-page__field">
-          <text class="edit-page__label">标题</text>
+      <!-- 沉浸信笺书写区 -->
+      <view class="edit-page__paper">
+        <view class="edit-page__title-box">
           <input
             v-model="form.title"
-            class="edit-page__input"
+            class="edit-page__title-input"
             :maxlength="DIARY_TITLE_MAX"
-            placeholder="给今天起个标题"
+            placeholder="为今天落一个题目…"
             placeholder-class="edit-page__placeholder"
           />
-          <text class="edit-page__counter">{{ titleCount }}</text>
+          <text class="edit-page__title-count">{{ titleCount }}</text>
         </view>
 
-        <view class="edit-page__field edit-page__field--column">
-          <view class="edit-page__label-row">
-            <text class="edit-page__label">正文</text>
-            <text class="edit-page__counter">{{ contentCount }}</text>
+        <textarea
+          v-model="form.content"
+          class="edit-page__textarea"
+          :maxlength="DIARY_CONTENT_MAX"
+          placeholder="写下此刻的见闻、思绪或窗外的微风…"
+          placeholder-class="edit-page__placeholder"
+          :auto-height="true"
+        />
+
+        <view class="edit-page__paper-foot">
+          <text class="edit-page__paper-hint">纸本手记 · 自动保存段落换行</text>
+          <text class="edit-page__counter">{{ contentCount }}</text>
+        </view>
+      </view>
+
+      <!-- 手绘心绪印章选择面板 -->
+      <view class="edit-page__panel">
+        <view class="edit-page__panel-head">
+          <text class="edit-page__section-title">此刻心绪</text>
+          <text class="edit-page__section-sub">选择一枚植物与器物印章</text>
+        </view>
+
+        <view class="edit-page__mood-grid">
+          <view
+            v-for="item in MOODS"
+            :key="item.value"
+            :class="['edit-page__mood-card', form.mood === item.value ? 'is-active' : '']"
+            @click="selectMood(item.value)"
+          >
+            <image class="edit-page__mood-art" :src="item.icon" mode="aspectFill" />
+            <text class="edit-page__mood-name">{{ item.label }}</text>
           </view>
-          <textarea
-            v-model="form.content"
-            class="edit-page__textarea"
-            :maxlength="DIARY_CONTENT_MAX"
-            placeholder="今天发生了什么？"
-            placeholder-class="edit-page__placeholder"
-            :auto-height="false"
-          />
         </view>
 
-        <view class="edit-page__field edit-page__field--column">
-          <text class="edit-page__label">今天的心情</text>
-          <view class="edit-page__moods">
-            <view
-              v-for="item in MOODS"
-              :key="item.value"
-              :class="['edit-page__mood', form.mood === item.value ? 'is-active' : '']"
-              @click="selectMood(item.value)"
-            >
-              <text class="edit-page__mood-emoji">{{ item.emoji }}</text>
-              <text class="edit-page__mood-label">{{ item.label }}</text>
-            </view>
-          </view>
-        </view>
-
-        <view class="edit-page__field edit-page__field--row">
+        <view class="edit-page__fav-row" @click="toggleFavoriteSwitch">
           <view class="edit-page__favorite">
-            <text class="edit-page__label">加入收藏</text>
-            <text class="edit-page__hint">收藏的日记可以在列表页快速筛选</text>
+            <text class="edit-page__fav-title">收入珍藏夹</text>
+            <text class="edit-page__fav-hint">标记后可在手记目录「珍藏」中单独检阅</text>
           </view>
-          <switch
-            :checked="form.isFavorite"
-            color="#E8734A"
-            style="transform: scale(0.8)"
-            @change="form.isFavorite = $event.detail.value"
-          />
+          <view
+            :class="['edit-page__toggle', form.isFavorite ? 'is-on' : '']"
+            role="switch"
+            :aria-checked="form.isFavorite"
+          >
+            <view class="edit-page__toggle-thumb" />
+          </view>
         </view>
       </view>
 
       <view class="edit-page__actions">
         <view class="edit-page__btn edit-page__btn--ghost" @click="cancel">
-          <text class="edit-page__btn-text edit-page__btn-text--ghost">取消</text>
+          <text class="edit-page__btn-text edit-page__btn-text--ghost">搁笔返回</text>
         </view>
         <view
           :class="['edit-page__btn', 'edit-page__btn--primary', canSubmit ? '' : 'is-disabled']"
           @click="submit"
         >
-          <text class="edit-page__btn-text">{{ isEdit ? '保存修改' : '保存日记' }}</text>
+          <text class="edit-page__btn-text">{{ isEdit ? '保存修订' : '落笔归档' }}</text>
         </view>
       </view>
     </template>
@@ -226,7 +242,7 @@ onLoad((options) => {
 <style scoped lang="scss">
 .edit-page {
   min-height: 100vh;
-  padding: $dm-space-lg;
+  padding: $dm-space-lg $dm-space-lg 80rpx;
   background-color: $dm-bg;
 }
 
@@ -243,8 +259,9 @@ onLoad((options) => {
 .edit-page__error {
   padding: $dm-space-md;
   margin-bottom: $dm-space-md;
-  background-color: #fdeceb;
-  border-radius: $dm-radius-md;
+  background-color: #f9e8e6;
+  border: 1rpx solid #e6bfb9;
+  border-radius: $dm-radius-sm;
 }
 
 .edit-page__error-text {
@@ -253,142 +270,246 @@ onLoad((options) => {
 }
 
 .edit-page__weather {
-  margin-bottom: $dm-space-lg;
+  margin-bottom: $dm-space-md;
 }
 
 .edit-page__snapshot {
   display: flex;
   align-items: center;
-  padding: $dm-space-md $dm-space-lg;
+  padding: 14rpx 18rpx;
   background-color: $dm-card;
+  border: 1rpx solid $dm-line-strong;
   border-radius: $dm-radius-md;
-  border: 1rpx dashed $dm-line;
 }
 
-.edit-page__snapshot-text {
-  margin-left: 8rpx;
-  font-size: 24rpx;
+.edit-page__snapshot-thumb {
+  width: 96rpx;
+  height: 72rpx;
+  border-radius: $dm-radius-sm;
+  flex-shrink: 0;
+}
+
+.edit-page__snapshot-body {
+  margin-left: $dm-space-md;
+}
+
+.edit-page__snapshot-label {
+  display: block;
+  font-size: 20rpx;
   color: $dm-muted;
 }
 
-.edit-page__card {
-  padding: $dm-space-lg;
-  background-color: $dm-card;
-  border-radius: $dm-radius-lg;
-  box-shadow: 0 8rpx 30rpx rgba(47, 53, 66, 0.06);
-}
-
-.edit-page__field {
-  padding: $dm-space-md 0;
-  border-bottom: 1rpx solid $dm-line;
-}
-
-.edit-page__field--column {
-  display: flex;
-  flex-direction: column;
-}
-
-.edit-page__field--row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: none;
-}
-
-.edit-page__field:last-child {
-  border-bottom: none;
-}
-
-.edit-page__label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.edit-page__label {
-  font-size: 26rpx;
+.edit-page__snapshot-text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 25rpx;
   font-weight: 600;
   color: $dm-ink;
 }
 
-.edit-page__hint {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
-  color: $dm-muted;
+/* 信笺纸面 */
+.edit-page__paper {
+  padding: $dm-space-lg;
+  background-color: $dm-card;
+  border: 1rpx solid $dm-line-strong;
+  border-radius: $dm-radius-lg;
+  box-shadow: 0 8rpx 24rpx rgba(36, 33, 29, 0.04);
 }
 
-.edit-page__input {
-  margin-top: $dm-space-sm;
-  font-size: 30rpx;
-  color: $dm-ink;
+.edit-page__title-box {
+  display: flex;
+  align-items: center;
+  padding-bottom: $dm-space-md;
+  border-bottom: 1rpx solid $dm-line;
+}
+
+.edit-page__title-input {
+  flex: 1;
   height: 72rpx;
+  font-family: $dm-font-serif;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: $dm-ink;
+}
+
+.edit-page__title-count {
+  margin-left: 12rpx;
+  font-size: 21rpx;
+  color: $dm-faint;
 }
 
 .edit-page__placeholder {
-  color: #c0c5d0;
-}
-
-.edit-page__counter {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
-  color: $dm-muted;
-  text-align: right;
+  color: #b5ab9c;
+  font-weight: 400;
 }
 
 .edit-page__textarea {
   width: 100%;
-  height: 360rpx;
-  margin-top: $dm-space-sm;
-  padding: $dm-space-md;
-  font-size: 28rpx;
-  line-height: 1.7;
+  min-height: 300rpx;
+  margin-top: $dm-space-md;
+  margin-bottom: $dm-space-md;
+  font-size: 29rpx;
+  line-height: 1.85;
   color: $dm-ink;
-  background-color: #fbf9f5;
-  border-radius: $dm-radius-md;
-  box-sizing: border-box;
+  background-color: transparent;
 }
 
-.edit-page__moods {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: $dm-space-sm;
-}
-
-.edit-page__mood {
+.edit-page__paper-foot {
   display: flex;
   align-items: center;
-  padding: 8rpx 22rpx;
-  margin: 0 $dm-space-sm $dm-space-sm 0;
-  background-color: #fbf9f5;
-  border: 1rpx solid transparent;
-  border-radius: 999rpx;
+  justify-content: space-between;
+  padding-top: $dm-space-sm;
+  border-top: 1rpx dashed $dm-line;
 }
 
-.edit-page__mood.is-active {
+.edit-page__paper-hint {
+  font-size: 21rpx;
+  color: $dm-faint;
+}
+
+.edit-page__counter {
+  font-size: 21rpx;
+  color: $dm-muted;
+}
+
+/* 心绪印章面板 */
+.edit-page__panel {
+  margin-top: $dm-space-md;
+  padding: $dm-space-lg;
+  background-color: $dm-card;
+  border: 1rpx solid $dm-line;
+  border-radius: $dm-radius-lg;
+}
+
+.edit-page__panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.edit-page__section-title {
+  font-family: $dm-font-serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $dm-ink;
+}
+
+.edit-page__section-sub {
+  font-size: 21rpx;
+  color: $dm-muted;
+}
+
+.edit-page__mood-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: $dm-space-md;
+}
+
+@media screen and (max-width: 350px) {
+  .edit-page__mood-grid {
+    gap: 8rpx;
+  }
+
+  .edit-page__mood-card {
+    padding: 10rpx 4rpx;
+  }
+
+  .edit-page__mood-art {
+    width: 60rpx;
+    height: 60rpx;
+  }
+}
+
+.edit-page__mood-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14rpx 6rpx;
+  background-color: $dm-paper;
+  border: 2rpx solid $dm-line;
+  border-radius: $dm-radius-md;
+}
+
+.edit-page__mood-card.is-active {
   background-color: $dm-primary-soft;
   border-color: $dm-primary;
 }
 
-.edit-page__mood-emoji {
-  font-size: 24rpx;
-  margin-right: 6rpx;
+.edit-page__mood-art {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 10rpx;
 }
 
-.edit-page__mood-label {
-  font-size: 24rpx;
+.edit-page__mood-name {
+  margin-top: 8rpx;
+  font-size: 23rpx;
   color: $dm-subtle;
 }
 
-.edit-page__mood.is-active .edit-page__mood-label {
-  color: $dm-primary;
-  font-weight: 500;
+.edit-page__mood-card.is-active .edit-page__mood-name {
+  font-weight: 600;
+  color: $dm-primary-dark;
+}
+
+.edit-page__fav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: $dm-space-lg;
+  padding-top: $dm-space-md;
+  border-top: 1rpx solid $dm-line;
 }
 
 .edit-page__favorite {
   display: flex;
   flex-direction: column;
+  padding-right: 16rpx;
+}
+
+.edit-page__fav-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: $dm-ink;
+}
+
+.edit-page__fav-hint {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: $dm-muted;
+}
+
+/* 高对比纸本拨杆开关：关闭态轨道清晰可辨，开启态呈朱砂印泥色 */
+.edit-page__toggle {
+  position: relative;
+  width: 92rpx;
+  height: 52rpx;
+  padding: 4rpx;
+  background-color: #ddd5c5;
+  border: 2rpx solid #b8ae9c;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.edit-page__toggle.is-on {
+  background-color: $dm-primary;
+  border-color: $dm-primary-dark;
+}
+
+.edit-page__toggle-thumb {
+  width: 40rpx;
+  height: 40rpx;
+  background-color: #fdfbf7;
+  border-radius: 50%;
+  box-shadow: 0 2rpx 6rpx rgba(36, 33, 29, 0.22);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.edit-page__toggle.is-on .edit-page__toggle-thumb {
+  transform: translateX(40rpx);
 }
 
 .edit-page__actions {
@@ -401,27 +522,30 @@ onLoad((options) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 92rpx;
-  border-radius: $dm-radius-md;
+  height: 88rpx;
+  border-radius: $dm-radius-sm;
 }
 
 .edit-page__btn--ghost {
+  flex: 0.65;
   margin-right: $dm-space-md;
   background-color: $dm-card;
-  border: 1rpx solid $dm-line;
+  border: 1rpx solid $dm-line-strong;
 }
 
 .edit-page__btn--primary {
-  background: linear-gradient(135deg, #e8734a 0%, #f0a24d 100%);
+  background-color: $dm-ink-btn;
 }
 
 .edit-page__btn--primary.is-disabled {
-  opacity: 0.5;
+  opacity: 0.42;
 }
 
 .edit-page__btn-text {
   font-size: 28rpx;
-  color: #ffffff;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+  color: #fbf8f1;
 }
 
 .edit-page__btn-text--ghost {
