@@ -16,7 +16,7 @@
     {
       "path": "pages/list/list",
       "style": {
-        "navigationBarTitleText": "我的日记",
+        "navigationBarTitleText": "手记目录",
         "enablePullDownRefresh": true,
         "backgroundTextStyle": "dark",
         "onReachBottomDistance": 80
@@ -25,49 +25,49 @@
     {
       "path": "pages/detail/detail",
       "style": {
-        "navigationBarTitleText": "日记详情"
+        "navigationBarTitleText": "手记展读"
       }
     },
     {
       "path": "pages/edit/edit",
       "style": {
-        "navigationBarTitleText": "写日记"
+        "navigationBarTitleText": "提笔手记"
       }
     },
     {
       "path": "pages/mine/mine",
       "style": {
-        "navigationBarTitleText": "我的"
+        "navigationBarTitleText": "书房案头"
       }
     }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "DiaryMemo",
-    "navigationBarBackgroundColor": "#FDFAF6",
-    "backgroundColor": "#FDFAF6"
+    "navigationBarBackgroundColor": "#F6F1E7",
+    "backgroundColor": "#F6F1E7"
   },
   "tabBar": {
-    "color": "#949CAD",
-    "selectedColor": "#E8734A",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
+    "color": "#7A7165",
+    "selectedColor": "#B85038",
+    "backgroundColor": "#FBF8F1",
+    "borderStyle": "black",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页",
+        "text": "今日",
         "iconPath": "static/tab-home.png",
         "selectedIconPath": "static/tab-home-active.png"
       },
       {
         "pagePath": "pages/list/list",
-        "text": "日记",
+        "text": "手记",
         "iconPath": "static/tab-list.png",
         "selectedIconPath": "static/tab-list-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的",
+        "text": "案头",
         "iconPath": "static/tab-mine.png",
         "selectedIconPath": "static/tab-mine-active.png"
       }

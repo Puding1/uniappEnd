@@ -61,7 +61,7 @@
 ├── uniCloud-aliyun/        云数据库 schema 与初始化数据（可选启用）
 ├── tests/                  单元测试
 ├── scripts/uni.cjs         命令行构建启动器
-└── static/                 TabBar 图标
+└── static/                 底部导航图标与 AI 手绘水彩插画集（static/illustrations/）
 ```
 
 ## 开发环境

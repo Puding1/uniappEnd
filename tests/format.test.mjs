@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatClock, formatDate, formatDateTime, formatRelative } from '../utils/format.js'
+import {
+  formatAlmanacDate,
+  formatClock,
+  formatDate,
+  formatDateTime,
+  formatRelative,
+} from '../utils/format.js'
 
 test('formatClock 从 ISO 字符串提取时分', () => {
   assert.equal(formatClock('2026-11-26T05:30'), '05:30')
@@ -40,4 +46,15 @@ test('formatRelative 对秒级与毫秒级时间戳都能解析', () => {
 test('formatRelative 未来时间退化为绝对时间', () => {
   const now = new Date(2026, 10, 26, 12, 0, 0)
   assert.equal(formatRelative(new Date(2026, 10, 26, 13, 30, 0), now), '2026-11-26 13:30')
+})
+
+test('formatAlmanacDate 生成台历日期字段并对非法值安全降级', () => {
+  const almanac = formatAlmanacDate(new Date(2026, 11, 3, 9, 0, 0))
+  assert.equal(almanac.day, '03')
+  assert.equal(almanac.monthNum, '12月')
+  assert.equal(almanac.monthText, '十二月')
+  assert.equal(almanac.weekday, '周四')
+  assert.equal(almanac.yearMonth, '2026.12')
+
+  assert.equal(formatAlmanacDate('').day, '--')
 })

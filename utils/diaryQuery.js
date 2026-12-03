@@ -4,8 +4,8 @@
  */
 import { DIARY_PAGE_SIZE } from '../constants/diary.js'
 import { getMood } from '../constants/mood.js'
-import { formatRelative } from './format.js'
-import { getWeatherLabel } from './weatherCode.js'
+import { formatAlmanacDate, formatRelative } from './format.js'
+import { getWeatherArtwork, getWeatherGroup, getWeatherLabel } from './weatherCode.js'
 
 const MOOD_VALUES = ['happy', 'calm', 'tired', 'sad', 'angry']
 const MAX_KEYWORD_LENGTH = 50
@@ -53,6 +53,12 @@ export function toDiaryView(doc, now = Date.now()) {
   const mood = getMood(doc.mood)
   const content = typeof doc.content === 'string' ? doc.content : ''
   const weather = doc.weather && typeof doc.weather === 'object' ? doc.weather : null
+  const hasWeatherCode =
+    weather &&
+    (typeof weather.weatherCode === 'number' ||
+      (typeof weather.weatherCode === 'string' && weather.weatherCode.trim() !== '')) &&
+    Number.isFinite(Number(weather.weatherCode))
+  const normalizedCode = hasWeatherCode ? Number(weather.weatherCode) : null
 
   return {
     id: doc._id || '',
@@ -61,26 +67,31 @@ export function toDiaryView(doc, now = Date.now()) {
     summary: content.replace(/\s+/g, ' ').slice(0, 80),
     mood: mood.value,
     moodLabel: mood.label,
+    moodNote: mood.note,
     moodEmoji: mood.emoji,
+    moodIcon: mood.icon,
     moodColor: mood.color,
     isFavorite: Boolean(doc.isFavorite),
     weather: weather
       ? {
           city: weather.city || '',
-          temperature: Number.isFinite(Number(weather.temperature))
-            ? Number(weather.temperature)
-            : null,
-          weatherCode: Number.isFinite(Number(weather.weatherCode))
-            ? Number(weather.weatherCode)
-            : null,
-          label: Number.isFinite(Number(weather.weatherCode))
-            ? getWeatherLabel(weather.weatherCode)
-            : '',
+          temperature:
+            weather.temperature !== null &&
+            weather.temperature !== undefined &&
+            weather.temperature !== '' &&
+            Number.isFinite(Number(weather.temperature))
+              ? Number(weather.temperature)
+              : null,
+          weatherCode: normalizedCode,
+          label: normalizedCode !== null ? getWeatherLabel(normalizedCode) : '',
+          group: normalizedCode !== null ? getWeatherGroup(normalizedCode) : 'cloudy',
+          artwork: getWeatherArtwork(normalizedCode),
         }
       : null,
     createdAt: doc.createdAt || null,
     updatedAt: doc.updatedAt || null,
     timeText: formatRelative(doc.createdAt, now),
+    almanac: formatAlmanacDate(doc.createdAt),
   }
 }
 

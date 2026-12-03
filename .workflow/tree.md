@@ -51,6 +51,8 @@ uniappEnd/                       项目根（HBuilderX 可直接导入）
 ├── tests/                       node --test 单元测试（*.test.mjs）
 ├── docs/
 │   ├── project-report.md        项目开发报告
-│   └── screenshots/            运行截图（10 张）
-└── static/                      TabBar 图标
+│   └── screenshots/            运行截图（11 张）
+└── static/
+    ├── tab-*.png                抗锯齿手账风底部导航图标
+    └── illustrations/          AI 生成手绘水彩插画集（窗景天气 5 幅、心绪印章 5 枚、案头横幅 1 幅、空态 2 幅）
 ```

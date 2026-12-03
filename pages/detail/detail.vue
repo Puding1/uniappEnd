@@ -13,7 +13,7 @@ const loadError = ref('')
 const weatherText = computed(() => {
   const weather = diary.value?.weather
   if (!weather || !weather.city) return ''
-  const temp = Number.isFinite(weather.temperature) ? ` ${weather.temperature}°C` : ''
+  const temp = Number.isFinite(weather.temperature) ? ` ${Math.round(weather.temperature)}°C` : ''
   return `${weather.city}${temp}${weather.label ? ` · ${weather.label}` : ''}`
 })
 
@@ -27,7 +27,7 @@ const updatedText = computed(() => {
 async function load() {
   if (!diaryId.value) {
     loading.value = false
-    loadError.value = '缺少日记 ID，请从列表页重新进入'
+    loadError.value = '缺少手记 ID，请从列表页重新进入'
     return
   }
 
@@ -36,7 +36,7 @@ async function load() {
   try {
     const result = await getDiaryById(diaryId.value)
     if (!result) {
-      loadError.value = '日记不存在或已被删除'
+      loadError.value = '这篇手记不存在或已被删除'
       diary.value = null
     } else {
       diary.value = result
@@ -61,15 +61,13 @@ function toggleFavorite() {
   })
     .then(() => {
       target.isFavorite = !target.isFavorite
-      uni.showToast({ title: target.isFavorite ? '已收藏' : '已取消收藏', icon: 'none' })
+      uni.showToast({ title: target.isFavorite ? '已收入珍藏' : '已取消珍藏', icon: 'none' })
     })
     .catch((error) => uni.showToast({ title: error.message, icon: 'none' }))
 }
 
 function editDiary() {
   if (!diary.value) return
-
-  // 详情页通过传参把 id 交给编辑页，避免编辑页再查询一次
   uni.navigateTo({ url: `/pages/edit/edit?id=${diary.value.id}` })
 }
 
@@ -79,9 +77,9 @@ async function deleteDiary() {
 
   const confirm = await new Promise((resolve) => {
     uni.showModal({
-      title: '删除日记',
-      content: '删除后无法恢复，确定继续吗？',
-      confirmColor: '#d7564f',
+      title: '删除手记',
+      content: '删除后无法恢复，确定移除这篇记录吗？',
+      confirmColor: '#b5443c',
       success: (res) => resolve(res.confirm),
       fail: () => resolve(false),
     })
@@ -123,57 +121,99 @@ onShow(() => {
 <template>
   <view class="detail-page">
     <view v-if="loading && !diary" class="detail-page__tip">
-      <text class="detail-page__tip-text">加载中…</text>
+      <text class="detail-page__tip-text">正在展卷…</text>
     </view>
 
     <EmptyState
       v-else-if="loadError"
-      icon="⚠️"
-      title="加载失败"
+      variant="error"
+      title="无法展读手记"
       :description="loadError"
-      action-text="返回列表"
+      action-text="返回手记目录"
       @action="goBack"
     />
 
     <template v-else-if="diary">
-      <view class="detail-page__card">
-        <view class="detail-page__head">
-          <view class="detail-page__mood" :style="{ backgroundColor: `${diary.moodColor}1a` }">
-            <text class="detail-page__mood-emoji">{{ diary.moodEmoji }}</text>
-            <text class="detail-page__mood-label" :style="{ color: diary.moodColor }">
-              {{ diary.moodLabel }}
+      <view class="detail-page__sheet">
+        <!-- 顶部当时天空画幅（若有天气快照则展示对应手绘窗景） -->
+        <view v-if="diary.weather?.artwork" class="detail-page__banner">
+          <image class="detail-page__banner-art" :src="diary.weather.artwork" mode="aspectFill" />
+          <view class="detail-page__banner-scrim" />
+          <view v-if="weatherText" class="detail-page__sky-stamp">
+            <uni-icons type="location-filled" size="12" color="#fbf8f1" />
+            <text class="detail-page__sky-text">那日天空 · {{ weatherText }}</text>
+          </view>
+        </view>
+
+        <view class="detail-page__paper-body">
+          <!-- 日期与心情印章栏 -->
+          <view class="detail-page__top">
+            <view class="detail-page__date-stamp">
+              <text class="detail-page__day">{{ diary.almanac?.day || '--' }}</text>
+              <view class="detail-page__date-sub">
+                <text class="detail-page__ym">{{ diary.almanac?.yearMonth }}</text>
+                <text class="detail-page__week">{{ diary.almanac?.weekday }}</text>
+              </view>
+            </view>
+
+            <view class="detail-page__mood" :style="{ borderColor: `${diary.moodColor}45` }">
+              <image
+                v-if="diary.moodIcon"
+                class="detail-page__mood-icon"
+                :src="diary.moodIcon"
+                mode="aspectFill"
+              />
+              <view class="detail-page__mood-texts">
+                <text class="detail-page__mood-label" :style="{ color: diary.moodColor }">
+                  {{ diary.moodLabel }}
+                </text>
+                <text v-if="diary.moodNote" class="detail-page__mood-note">
+                  {{ diary.moodNote }}
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <text class="detail-page__title">{{ diary.title }}</text>
+
+          <view class="detail-page__meta">
+            <text class="detail-page__meta-text">落笔于 {{ createdText }}</text>
+            <text v-if="updatedText" class="detail-page__meta-text">
+              修订于 {{ updatedText }}
             </text>
           </view>
-          <uni-icons
-            :type="diary.isFavorite ? 'star-filled' : 'star'"
-            size="22"
-            :color="diary.isFavorite ? '#e8a13a' : '#c9ced9'"
-            @click="toggleFavorite"
-          />
-        </view>
 
-        <text class="detail-page__title">{{ diary.title }}</text>
+          <view class="detail-page__divider" />
 
-        <view class="detail-page__meta">
-          <text class="detail-page__meta-text">创建于 {{ createdText }}</text>
-          <text v-if="updatedText" class="detail-page__meta-text">更新于 {{ updatedText }}</text>
-          <view v-if="weatherText" class="detail-page__weather">
-            <uni-icons type="cloud" size="12" color="#949cad" />
-            <text class="detail-page__weather-text">{{ weatherText }}</text>
+          <text class="detail-page__content">{{ diary.content }}</text>
+
+          <view class="detail-page__colophon">
+            <text class="detail-page__colophon-text">— DiaryMemo 手记存档 —</text>
           </view>
         </view>
-
-        <view class="detail-page__divider" />
-
-        <text class="detail-page__content">{{ diary.content }}</text>
       </view>
 
-      <view class="detail-page__actions">
-        <view class="detail-page__btn detail-page__btn--ghost" @click="deleteDiary">
-          <text class="detail-page__btn-text detail-page__btn-text--danger">删除</text>
+      <!-- 底部信笺操作栏 -->
+      <view class="detail-page__bar">
+        <view class="detail-page__icon-btn" @click="toggleFavorite">
+          <uni-icons
+            :type="diary.isFavorite ? 'star-filled' : 'star'"
+            size="18"
+            :color="diary.isFavorite ? '#c28b30' : '#766d61'"
+          />
+          <text class="detail-page__icon-btn-text">
+            {{ diary.isFavorite ? '已珍藏' : '珍藏' }}
+          </text>
         </view>
-        <view class="detail-page__btn detail-page__btn--primary" @click="editDiary">
-          <text class="detail-page__btn-text">编辑日记</text>
+
+        <view class="detail-page__icon-btn" @click="deleteDiary">
+          <uni-icons type="trash" size="18" color="#b5443c" />
+          <text class="detail-page__icon-btn-text detail-page__icon-btn-text--danger">删除</text>
+        </view>
+
+        <view class="detail-page__primary-btn" @click="editDiary">
+          <uni-icons type="compose" size="16" color="#fbf8f1" />
+          <text class="detail-page__primary-btn-text">修订此篇</text>
         </view>
       </view>
     </template>
@@ -183,12 +223,12 @@ onShow(() => {
 <style scoped lang="scss">
 .detail-page {
   min-height: 100vh;
-  padding: $dm-space-lg;
+  padding: $dm-space-lg $dm-space-lg 180rpx;
   background-color: $dm-bg;
 }
 
 .detail-page__tip {
-  padding: 120rpx 0;
+  padding: 140rpx 0;
   text-align: center;
 }
 
@@ -197,113 +237,229 @@ onShow(() => {
   color: $dm-muted;
 }
 
-.detail-page__card {
-  padding: $dm-space-xl;
+.detail-page__sheet {
   background-color: $dm-card;
+  border: 1rpx solid $dm-line-strong;
   border-radius: $dm-radius-lg;
-  box-shadow: 0 8rpx 30rpx rgba(47, 53, 66, 0.06);
+  overflow: hidden;
+  box-shadow: 0 10rpx 28rpx rgba(36, 33, 29, 0.05);
 }
 
-.detail-page__head {
+.detail-page__banner {
+  position: relative;
+  height: 220rpx;
+  overflow: hidden;
+  background-color: #465362;
+}
+
+.detail-page__banner-art {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-page__banner-scrim {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, rgba(22, 20, 18, 0.12) 0%, rgba(22, 20, 18, 0.58) 100%);
+}
+
+.detail-page__sky-stamp {
+  position: absolute;
+  left: $dm-space-lg;
+  bottom: 20rpx;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  background-color: rgba(24, 21, 18, 0.48);
+  border: 1rpx solid rgba(251, 248, 241, 0.3);
+  border-radius: $dm-radius-sm;
+}
+
+.detail-page__sky-text {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  color: #fbf8f1;
+}
+
+.detail-page__paper-body {
+  padding: $dm-space-xl $dm-space-lg;
+}
+
+.detail-page__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
+.detail-page__date-stamp {
+  display: flex;
+  align-items: center;
+}
+
+.detail-page__day {
+  font-family: $dm-font-serif;
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1;
+  color: $dm-ink;
+}
+
+.detail-page__date-sub {
+  display: flex;
+  flex-direction: column;
+  margin-left: 14rpx;
+  padding-left: 14rpx;
+  border-left: 1rpx solid $dm-line-strong;
+}
+
+.detail-page__ym {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: $dm-subtle;
+}
+
+.detail-page__week {
+  font-size: 20rpx;
+  color: $dm-muted;
+}
+
 .detail-page__mood {
   display: flex;
   align-items: center;
-  padding: 6rpx 20rpx;
-  border-radius: 999rpx;
+  padding: 8rpx 18rpx 8rpx 10rpx;
+  background-color: $dm-paper;
+  border: 1rpx solid $dm-line;
+  border-radius: $dm-radius-sm;
 }
 
-.detail-page__mood-emoji {
-  font-size: 24rpx;
-  margin-right: 8rpx;
+.detail-page__mood-icon {
+  width: 52rpx;
+  height: 52rpx;
+  margin-right: 12rpx;
+  border-radius: 8rpx;
+}
+
+.detail-page__mood-texts {
+  display: flex;
+  flex-direction: column;
 }
 
 .detail-page__mood-label {
   font-size: 24rpx;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.detail-page__mood-note {
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: $dm-muted;
 }
 
 .detail-page__title {
   display: block;
-  margin-top: $dm-space-lg;
+  margin-top: $dm-space-xl;
+  font-family: $dm-font-serif;
   font-size: 42rpx;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 700;
+  line-height: 1.42;
   color: $dm-ink;
 }
 
 .detail-page__meta {
-  margin-top: $dm-space-md;
+  margin-top: $dm-space-sm;
 }
 
 .detail-page__meta-text {
   display: block;
   font-size: 22rpx;
   color: $dm-muted;
-  line-height: 1.8;
-}
-
-.detail-page__weather {
-  display: flex;
-  align-items: center;
-  margin-top: $dm-space-xs;
-}
-
-.detail-page__weather-text {
-  margin-left: 6rpx;
-  font-size: 22rpx;
-  color: $dm-muted;
+  line-height: 1.7;
 }
 
 .detail-page__divider {
   height: 1rpx;
   margin: $dm-space-lg 0;
-  background-color: $dm-line;
+  border-bottom: 1rpx dashed $dm-line-strong;
 }
 
 .detail-page__content {
   display: block;
+  min-height: 320rpx;
   font-size: 30rpx;
-  line-height: 1.9;
-  color: $dm-subtle;
+  line-height: 2;
+  color: $dm-ink;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.detail-page__actions {
-  display: flex;
+.detail-page__colophon {
   margin-top: $dm-space-xl;
+  padding-top: $dm-space-md;
+  border-top: 1rpx solid $dm-line;
+  text-align: center;
 }
 
-.detail-page__btn {
+.detail-page__colophon-text {
+  font-family: $dm-font-serif;
+  font-size: 21rpx;
+  letter-spacing: 2rpx;
+  color: $dm-faint;
+}
+
+.detail-page__bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  padding: 18rpx $dm-space-lg calc(18rpx + env(safe-area-inset-bottom));
+  background-color: $dm-paper;
+  border-top: 1rpx solid $dm-line-strong;
+}
+
+.detail-page__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 82rpx;
+  padding: 0 26rpx;
+  margin-right: 16rpx;
+  background-color: $dm-card;
+  border: 1rpx solid $dm-line-strong;
+  border-radius: $dm-radius-sm;
+}
+
+.detail-page__icon-btn-text {
+  margin-left: 8rpx;
+  font-size: 25rpx;
+  color: $dm-subtle;
+}
+
+.detail-page__icon-btn-text--danger {
+  color: $dm-danger;
+}
+
+.detail-page__primary-btn {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 92rpx;
-  border-radius: $dm-radius-md;
+  height: 82rpx;
+  background-color: $dm-ink-btn;
+  border-radius: $dm-radius-sm;
 }
 
-.detail-page__btn--ghost {
-  margin-right: $dm-space-md;
-  background-color: $dm-card;
-  border: 1rpx solid $dm-line;
-}
-
-.detail-page__btn--primary {
-  background: linear-gradient(135deg, #e8734a 0%, #f0a24d 100%);
-}
-
-.detail-page__btn-text {
-  font-size: 28rpx;
-  color: #ffffff;
-}
-
-.detail-page__btn-text--danger {
-  color: $dm-danger;
+.detail-page__primary-btn-text {
+  margin-left: 10rpx;
+  font-size: 27rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+  color: #fbf8f1;
 }
 </style>

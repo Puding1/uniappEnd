@@ -1,5 +1,22 @@
 const pad = (value) => String(value).padStart(2, '0')
 
+const CN_MONTHS = [
+  '一月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+]
+
+const CN_WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
 /** 'YYYY-MM-DDTHH:mm' → 'HH:mm'，非法输入返回空串 */
 export function formatClock(isoString) {
   if (typeof isoString !== 'string') return ''
@@ -21,6 +38,22 @@ export function formatDate(input) {
   const date = toDate(input)
   if (!date) return ''
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** 日历页签结构：用于首页台历抬头与手记卡片左侧日期栏 */
+export function formatAlmanacDate(input) {
+  const date = toDate(input)
+  if (!date) {
+    return { day: '--', monthNum: '--', monthText: '', weekday: '', yearMonth: '' }
+  }
+  const monthIndex = date.getMonth()
+  return {
+    day: pad(date.getDate()),
+    monthNum: `${monthIndex + 1}月`,
+    monthText: CN_MONTHS[monthIndex] || '',
+    weekday: CN_WEEKDAYS[date.getDay()] || '',
+    yearMonth: `${date.getFullYear()}.${pad(monthIndex + 1)}`,
+  }
 }
 
 /** 相对时间：刚刚 / N 分钟前 / N 小时前 / 昨天 / 'MM-DD HH:mm' */
