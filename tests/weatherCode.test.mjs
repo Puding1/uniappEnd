@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  getWeatherArtwork,
   getWeatherEmoji,
   getWeatherGroup,
   getWeatherLabel,
   getWeatherMeta,
+  getWeatherNote,
 } from '../utils/weatherCode.js'
 
 test('天气码 0 映射为晴', () => {
@@ -37,4 +39,13 @@ test('getWeatherMeta 返回副本，调用方修改不影响映射表', () => {
   const meta = getWeatherMeta(0)
   meta.label = '被污染'
   assert.equal(getWeatherLabel(0), '晴')
+})
+
+test('天气窗景插画与短句批注映射覆盖各分组与未知回退', () => {
+  assert.equal(getWeatherArtwork(0), '/static/illustrations/weather-clear.jpg')
+  assert.equal(getWeatherArtwork(61), '/static/illustrations/weather-rain.jpg')
+  assert.equal(getWeatherArtwork(73), '/static/illustrations/weather-snow.jpg')
+  assert.equal(getWeatherArtwork(95), '/static/illustrations/weather-storm.jpg')
+  assert.equal(getWeatherArtwork(null), '/static/illustrations/weather-cloudy.jpg')
+  assert.ok(getWeatherNote(0).length > 0)
 })

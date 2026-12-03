@@ -1,31 +1,41 @@
-/* uni-app 全局 SCSS 变量：页面与组件可直接使用，无需 @import */
+/* uni-app 全局 SCSS 变量：纸本手账与窗景信笺视觉系统 */
 
-/* 主色：暖橙，呼应日记纸张与夕阳 */
-$dm-primary: #e8734a;
-$dm-primary-dark: #c9562f;
-$dm-primary-soft: #fdece4;
+/* 主色：朱砂印泥与深墨色，取代高饱和糖果渐变 */
+$dm-primary: #b85038;
+$dm-primary-dark: #933a25;
+$dm-primary-soft: #f4e6df;
+$dm-ink-btn: #26221e;
+$dm-gold: #c28b30;
 
-/* 中性色 */
-$dm-ink: #2f3542;
-$dm-subtle: #5b6472;
-$dm-muted: #949cad;
-$dm-line: #eee9e2;
+/* 纸本与墨色层级（对比度经 WCAG AA 校验） */
+$dm-ink: #24211d;
+$dm-subtle: #544e45;
+$dm-muted: #766d61;
+$dm-faint: #9c9284;
+$dm-line: #e3dbcc;
+$dm-line-strong: #cfc4b0;
 
-/* 背景与卡片 */
-$dm-bg: #fdfaf6;
-$dm-card: #ffffff;
+/* 纸张表面 */
+$dm-bg: #f6f1e7;
+$dm-paper: #fbf8f1;
+$dm-card: #fdfbf7;
+$dm-surface-muted: #efe8da;
 
 /* 语义色 */
-$dm-success: #3f9c6b;
-$dm-warning: #d99532;
-$dm-danger: #d7564f;
+$dm-success: #4a7c59;
+$dm-warning: #b87928;
+$dm-danger: #b5443c;
 
-/* 间距与圆角 */
+/* 字体栈：标题与日期采用衬线宋韵，正文保持清晰无衬线阅读体验 */
+$dm-font-serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia, serif;
+$dm-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+/* 间距与圆角：克制的纸张边角，告别千篇一律的大圆角气泡 */
 $dm-space-xs: 8rpx;
 $dm-space-sm: 12rpx;
 $dm-space-md: 20rpx;
 $dm-space-lg: 28rpx;
 $dm-space-xl: 40rpx;
-$dm-radius-sm: 12rpx;
-$dm-radius-md: 20rpx;
-$dm-radius-lg: 28rpx;
+$dm-radius-sm: 8rpx;
+$dm-radius-md: 16rpx;
+$dm-radius-lg: 22rpx;

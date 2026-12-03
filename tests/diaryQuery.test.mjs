@@ -71,9 +71,12 @@ test('toDiaryView 生成列表视图模型', () => {
   assert.equal(view.id, 'abc123')
   assert.equal(view.moodLabel, '开心')
   assert.equal(view.moodEmoji, '😄')
+  assert.equal(view.moodIcon, '/static/illustrations/mood-happy.png')
+  assert.equal(view.almanac.day, '26')
   assert.equal(view.summary, '第一行 第二行 有多余空格')
   assert.equal(view.isFavorite, true)
   assert.equal(view.weather.label, '雨')
+  assert.equal(view.weather.artwork, '/static/illustrations/weather-rain.jpg')
   assert.equal(view.timeText, '1 分钟前')
 })
 
